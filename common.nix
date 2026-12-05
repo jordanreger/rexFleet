@@ -9,7 +9,15 @@
 
   services.openssh.enable = true;
   services.qemuGuest.enable = true;
-  services.rex.enable = true;
+
+  services.rex = {
+    enable = true;
+    tailscale = {
+      enable = true;
+      hostname = config.networking.hostName;
+      authKeyFile = "/etc/rex/tailscale-authkey";
+    };
+  };
 
   users.users.jordan = {
     isNormalUser = true;
