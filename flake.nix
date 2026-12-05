@@ -1,33 +1,27 @@
 {
-  description = "NixOS rex test fleet";
+  description = "3-node NixOS fleet for Rex";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     rex.url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
   };
 
-  outputs =
-    { nixpkgs, rex, ... }:
+  outputs = { nixpkgs, rex, ... }:
     let
-      targets = {
-        rex1 = "192.168.0.101";
-        rex2 = "192.168.0.102";
-        rex3 = "192.168.0.103";
+      mkNode = hostName: nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [
+          ./hardware-configuration.nix
+          ./common.nix
+          rex.nixosModules.default
+          { networking.hostName = hostName; }
+        ];
       };
-
-      mkHost =
-        name: _address:
-        nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          modules = [
-            rex.nixosModules.default
-            ./modules/base.nix
-            ./hosts/${name}/configuration.nix
-            { networking.hostName = name; }
-          ];
-        };
-    in
-    {
-      nixosConfigurations = builtins.mapAttrs mkHost targets;
+    in {
+      nixosConfigurations = {
+        rex1 = mkNode "rex1";
+        rex2 = mkNode "rex2";
+        rex3 = mkNode "rex3";
+      };
     };
 }
