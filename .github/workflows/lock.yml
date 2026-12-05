@@ -1,0 +1,33 @@
+name: Update flake.lock
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'flake.nix' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Generate flake.lock
+        run: nix flake lock
+
+      - name: Commit and push flake.lock
+        run: |
+          if [ -n "$(git status --porcelain flake.lock)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add flake.lock
+            git commit -m "chore: update flake.lock"
+            git push
+          fi
