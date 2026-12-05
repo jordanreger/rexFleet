@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 {
   boot.loader.grub = {
     enable = true;
@@ -18,6 +18,7 @@
       authKeyFile = "/etc/rex/tailscale-authkey";
     };
   };
+  users.users.rex.shell = lib.mkForce pkgs.bashInteractive;
 
   users.users.jordan = {
     isNormalUser = true;
