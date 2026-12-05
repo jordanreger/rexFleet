@@ -10,10 +10,10 @@
     let
       mkNode = hostName: nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
+        specialArgs = { inherit rex; };
         modules = [
           ./hardware-configuration.nix
           ./common.nix
-          rex.nixosModules.default
           { networking.hostName = hostName; }
         ];
       };
